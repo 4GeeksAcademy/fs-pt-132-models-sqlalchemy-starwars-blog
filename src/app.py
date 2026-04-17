@@ -9,6 +9,8 @@ from flask_cors import CORS
 from utils import APIException, generate_sitemap
 from admin import setup_admin
 from models import db, User
+from sqlalchemy import select
+
 #from models import Person
 
 app = Flask(__name__)
@@ -38,12 +40,17 @@ def sitemap():
 
 @app.route('/user', methods=['GET'])
 def handle_hello():
-
+    users = db.session.execute(select(User)).scalars().all()#[user.serialize() for user in users] porque es una lista de objetos
+    #user = db.session.get(User, 1) # user.serialize() porque es UN SOLO objeto
+    print(users)
     response_body = {
         "msg": "Hello, this is your GET /user response "
     }
 
-    return jsonify(response_body), 200
+    return jsonify({'users': [user.serialize() for user in users]}), 200
+
+
+
 
 # this only runs if `$ python src/app.py` is executed
 if __name__ == '__main__':
